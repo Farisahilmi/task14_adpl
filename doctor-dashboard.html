@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Dokter - Hospital Care</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="sidebar-logo">HospitalCare</div>
+            <a href="#" class="nav-item active" onclick="showTab('jadwal', this)">Jadwal Saya</a>
+            <a href="#" class="nav-item" onclick="showTab('diagnosa', this)">Input Diagnosa</a>
+            <a href="#" class="nav-item" onclick="showTab('input-lab', this)">Input Hasil Lab</a>
+            <a href="#" class="nav-item" onclick="showTab('resep', this)">Beri Resep Obat</a>
+            <div style="flex-grow:1"></div>
+            <a href="#" class="nav-item" id="logoutBtn" style="color: var(--danger);">Keluar</a>
+        </aside>
+        
+        <main class="main-content">
+            <div class="topbar">
+                <h2>Selamat Datang, <span id="doctorName">Dokter</span></h2>
+                <div class="notif-container">
+                    <button class="notif-btn" id="notifBtn">🔔<span class="notif-badge" id="notifBadge"></span></button>
+                    <div class="notif-dropdown hidden" id="notifDropdown">
+                        <div style="padding: 10px; font-weight: bold; border-bottom: 1px solid #eee;">Notifikasi</div>
+                        <div id="notifList"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="tab-jadwal" class="tab-content">
+                <div class="card">
+                    <h3 class="card-title">Daftar Pasien Hari Ini</h3>
+                    <div id="patientList">
+                        <p style="color: var(--gray);">Memuat jadwal...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-diagnosa" class="tab-content hidden">
+                <div class="card">
+                    <h3 class="card-title">Input Diagnosa Pasien</h3>
+                    <form id="diagnosaForm">
+                        <div class="form-group">
+                            <label>Pilih Pasien</label>
+                            <select id="selectPatientDiagnosa" class="form-control" required>
+                                <option value="">-- Pilih Pasien dari Jadwal --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Tanggal Diagnosa</label>
+                            <input type="date" id="diagnosaDate" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Keluhan Utama</label>
+                            <input type="text" id="diagnosaKeluhan" class="form-control" placeholder="Contoh: Demam, sakit kepala" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Diagnosa</label>
+                            <textarea id="diagnosaText" class="form-control" rows="3" placeholder="Contoh: Infeksi saluran pernapasan akut (ISPA)" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Tindakan / Rekomendasi</label>
+                            <textarea id="diagnosaAction" class="form-control" rows="2" placeholder="Contoh: Istirahat total, minum air putih, kontrol ulang 3 hari"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Simpan Diagnosa</button>
+                    </form>
+                </div>
+            </div>
+
+            <div id="tab-input-lab" class="tab-content hidden">
+                <div class="card">
+                    <h3 class="card-title">Input Hasil Laboratorium</h3>
+                    <form id="labForm">
+                        <div class="form-group">
+                            <label>Pilih Pasien</label>
+                            <select id="selectPatient" class="form-control" required>
+                                <option value="">-- Pilih Pasien dari Jadwal --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Tanggal Pemeriksaan</label>
+                            <input type="date" id="testDate" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Hasil Pemeriksaan</label>
+                            <textarea id="labResultsText" class="form-control" rows="4" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Catatan Tambahan</label>
+                            <textarea id="labNotes" class="form-control" rows="2"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Simpan Hasil Lab</button>
+                    </form>
+                </div>
+            </div>
+
+            <div id="tab-resep" class="tab-content hidden">
+                <div class="card">
+                    <h3 class="card-title">Berikan Resep Obat</h3>
+                    <form id="resepForm">
+                        <div class="form-group">
+                            <label>Pilih Pasien</label>
+                            <select id="selectPatientResep" class="form-control" required>
+                                <option value="">-- Pilih Pasien dari Jadwal --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Nama Obat</label>
+                            <input type="text" id="medicineName" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Dosis</label>
+                            <input type="text" id="dosage" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Aturan Pakai</label>
+                            <textarea id="rules" class="form-control" rows="2" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Kirim Resep</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="assets/js/api.js"></script>
+    <script>
+        const user = requireAuth();
+        document.getElementById('doctorName').textContent = user.name || 'Dokter';
+
+        let myPatients = [];
+
+        function showTab(tabId, el) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById('tab-' + tabId).classList.remove('hidden');
+            el.classList.add('active');
+            
+            if (tabId === 'jadwal') loadSchedule();
+            if (['input-lab', 'resep', 'diagnosa'].includes(tabId)) loadPatientsForLab();
+        }
+
+        async function loadSchedule() {
+            const res = await api.get('/appointments?doctor_id=' + user.id);
+            const container = document.getElementById('patientList');
+            if (res.status === 'success' && res.data.length > 0) {
+                myPatients = res.data;
+                let html = '<table class="table"><thead><tr><th>Nama Pasien</th><th>Tanggal/Waktu</th><th>No. Antrean</th><th>Status</th><th>Aksi</th></tr></thead><tbody>';
+                res.data.forEach(app => {
+                    const canComplete = app.status === 'Terjadwal';
+                    const statusColor = app.status === 'Selesai' ? 'color:green' : app.status === 'Dibatalkan' ? 'color:red' : 'color:var(--primary)';
+                    html += `<tr>
+                        <td><b>${app.patient_name || 'Pasien ID ' + app.patient_id}</b></td>
+                        <td>${new Date(app.appointment_date).toLocaleString('id-ID')}</td>
+                        <td>No. ${app.queue_number || '-'}</td>
+                        <td style="${statusColor}"><b>${app.status}</b></td>
+                        <td>${canComplete ? `<button onclick="completeAppointment(${app.id})" style="background:var(--secondary);color:white;border:none;padding:0.4rem 0.8rem;border-radius:0.4rem;cursor:pointer;font-size:0.8rem;">✓ Selesai</button>` : '-'}</td>
+                    </tr>`;
+                });
+                html += '</tbody></table>';
+                container.innerHTML = html;
+            } else {
+                container.innerHTML = '<p style="color: var(--gray);">Belum ada pasien yang dijadwalkan.</p>';
+            }
+        }
+
+        async function completeAppointment(id) {
+            if (!confirm('Tandai konsultasi ini sebagai Selesai?')) return;
+            const res = await api.post('/appointments/status?id=' + id, { status: 'Selesai' });
+            if (res.status === 'success') { loadSchedule(); }
+            else alert('Gagal: ' + res.message);
+        }
+
+        function loadPatientsForLab() {
+            const select = document.getElementById('selectPatient');
+            const selectResep = document.getElementById('selectPatientResep');
+            const selectDiagnosa = document.getElementById('selectPatientDiagnosa');
+            const options = '<option value="">-- Pilih Pasien dari Jadwal --</option>';
+            select.innerHTML = options;
+            selectResep.innerHTML = options;
+            selectDiagnosa.innerHTML = options;
+            
+            const uniquePatients = [...new Map(myPatients.map(item => [item['patient_id'], item])).values()];
+            uniquePatients.forEach(p => {
+                const label = p.patient_name ? `${p.patient_name} (ID: ${p.patient_id})` : `Pasien ID ${p.patient_id}`;
+                const opt = `<option value="${p.patient_id}">${label}</option>`;
+                select.innerHTML += opt;
+                selectResep.innerHTML += opt;
+                selectDiagnosa.innerHTML += opt;
+            });
+        }
+
+        document.getElementById('labForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const patient_id = document.getElementById('selectPatient').value;
+            const test_date = document.getElementById('testDate').value;
+            const results = document.getElementById('labResultsText').value;
+            const notes = document.getElementById('labNotes').value;
+            
+            const res = await api.post('/lab_results', {
+                patient_id,
+                doctor_id: user.id,
+                test_date,
+                results,
+                notes
+            });
+            
+            if (res.status === 'success') {
+                alert('Hasil lab berhasil disimpan!');
+                document.getElementById('labForm').reset();
+            } else {
+                alert('Gagal menyimpan hasil lab: ' + res.message);
+            }
+        });
+
+        document.getElementById('resepForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            const originalText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Mengirim...';
+
+            const patient_id = document.getElementById('selectPatientResep').value;
+            const medicine_name = document.getElementById('medicineName').value;
+            const dosage = document.getElementById('dosage').value;
+            const rules = document.getElementById('rules').value;
+            
+            const res = await api.post('/prescriptions', {
+                patient_id,
+                doctor_id: user.id,
+                medicine_name,
+                dosage,
+                rules
+            });
+            
+            btn.disabled = false;
+            btn.textContent = originalText;
+
+            if (res.status === 'success') {
+                alert('Resep berhasil dikirim!');
+                document.getElementById('resepForm').reset();
+            } else {
+                alert('Gagal mengirim resep: ' + res.message);
+            }
+        });
+
+        document.getElementById('diagnosaForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const patient_id = document.getElementById('selectPatientDiagnosa').value;
+            const date = document.getElementById('diagnosaDate').value;
+            const keluhan = document.getElementById('diagnosaKeluhan').value;
+            const diagnosa = document.getElementById('diagnosaText').value;
+            const tindakan = document.getElementById('diagnosaAction').value;
+            
+            const res = await api.post('/diagnoses', {
+                patient_id,
+                doctor_id: user.id,
+                date,
+                keluhan,
+                diagnosa,
+                tindakan
+            });
+            
+            if (res.status === 'success') {
+                alert('Diagnosa berhasil disimpan!');
+                document.getElementById('diagnosaForm').reset();
+            } else {
+                alert('Gagal menyimpan diagnosa: ' + res.message);
+            }
+        });
+
+        loadSchedule();
+    </script>
+    <script src="assets/js/app.js"></script>
+</body>
+</html>

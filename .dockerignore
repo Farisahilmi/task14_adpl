@@ -1,0 +1,10 @@
+START.bat
+STOP.bat
+*.log
+*.sh
+.git
+.gitignore
+node_modules
+vendor
+.DS_Store
+Thumbs.db

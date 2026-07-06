@@ -1,0 +1,177 @@
+{
+    "patients": [
+        {
+            "full_name": "farisa hilmi",
+            "email": "faris@gmail.com",
+            "phone": "085642044608",
+            "password": "$2y$10$m\/\/9lD8TVZ5N2v04dGT6tu9Hbxv5bGFe6x02VRMpTN1xJL8VVrHIm",
+            "role": "patient",
+            "id": 1
+        },
+        {
+            "full_name": "aden",
+            "email": "aden@gmail.com",
+            "phone": "085642044608",
+            "password": "$2y$10$8QHgmNPo9iGbZKhmYgf.sOVR1qhiSHceov\/ZKonLAmNY3zIfjouqC",
+            "role": "patient",
+            "id": 2
+        }
+    ],
+    "doctors": [
+        {
+            "id": 1,
+            "name": "Dr. Andi Setiawan",
+            "specialization": "Umum",
+            "clinicId": 1,
+            "email": "andi@hospital.com",
+            "password": "password123"
+        },
+        {
+            "id": 2,
+            "name": "Dr. Budi Santoso",
+            "specialization": "Gigi",
+            "clinicId": 2,
+            "email": "budi@hospital.com",
+            "password": "password123"
+        },
+        {
+            "name": "irwan",
+            "specialization": "dokter umum",
+            "clinicId": 3,
+            "email": "irwan@hospital.com",
+            "password": "password123",
+            "role": "doctor",
+            "id": 3
+        }
+    ],
+    "clinics": [
+        {
+            "id": 1,
+            "name": "Klinik Umum",
+            "location": "Lantai 1",
+            "operating_hours": "Senin-Jumat: 08:00 - 16:00"
+        },
+        {
+            "id": 2,
+            "name": "Klinik Gigi",
+            "location": "Lantai 2",
+            "operating_hours": "Senin-Sabtu: 09:00 - 15:00"
+        },
+        {
+            "id": 3,
+            "name": "hermina",
+            "location": "Lantai 3",
+            "operating_hours": "Setiap Hari: 08:00 - 20:00"
+        }
+    ],
+    "appointments": [
+        {
+            "patient_id": 1,
+            "clinic_id": 1,
+            "doctor_id": 1,
+            "appointment_date": "2026-07-06T16:32",
+            "status": "Terjadwal",
+            "queue_number": 1,
+            "id": 1
+        },
+        {
+            "patient_id": 2,
+            "clinic_id": "3",
+            "doctor_id": "3",
+            "appointment_date": "2026-07-06T17:04",
+            "status": "Terjadwal",
+            "queue_number": 1,
+            "id": 2
+        }
+    ],
+    "lab_results": [
+        {
+            "patient_id": "1",
+            "doctor_id": 1,
+            "test_date": "2026-07-06",
+            "results": "hasil nya positif kangker",
+            "notes": "makanan 3x sehari",
+            "id": 1
+        }
+    ],
+    "prescriptions": [
+        {
+            "patient_id": "1",
+            "doctor_id": 1,
+            "medicine_name": "flu obat",
+            "dosage": "blablabla",
+            "rules": "3x sehari",
+            "id": 1
+        },
+        {
+            "patient_id": "2",
+            "doctor_id": 3,
+            "medicine_name": "paracetamol",
+            "dosage": "2x1",
+            "rules": "2x1",
+            "id": 2
+        }
+    ],
+    "diagnoses": [
+        {
+            "patient_id": "2",
+            "doctor_id": 3,
+            "date": "2026-07-07",
+            "keluhan": "demam",
+            "diagnosa": "ispa",
+            "tindakan": "kurang tidur",
+            "id": 1
+        }
+    ],
+    "notifications": [
+        {
+            "user_id": "1",
+            "message": "Hasil laboratorium Anda tertanggal 2026-07-06 sudah keluar.",
+            "is_read": true,
+            "created_at": "2026-07-06T09:42:21+00:00",
+            "id": 1
+        },
+        {
+            "user_id": "1",
+            "message": "Anda menerima resep obat baru dari dokter.",
+            "is_read": true,
+            "created_at": "2026-07-06T09:42:48+00:00",
+            "id": 2
+        },
+        {
+            "user_id": 2,
+            "message": "Janji temu Anda di Klinik ID 3 telah dikonfirmasi. Nomor Antrean: 1.",
+            "is_read": true,
+            "created_at": "2026-07-06T10:04:34+00:00",
+            "id": 3
+        },
+        {
+            "user_id": "3",
+            "message": "Anda memiliki janji temu baru dengan Pasien ID 2 pada 2026-07-06T17:04.",
+            "is_read": false,
+            "created_at": "2026-07-06T10:04:34+00:00",
+            "id": 4
+        },
+        {
+            "user_id": "2",
+            "message": "Dokter telah menambahkan catatan diagnosa untuk Anda.",
+            "is_read": true,
+            "created_at": "2026-07-06T10:05:19+00:00",
+            "id": 5
+        },
+        {
+            "user_id": "2",
+            "message": "Anda menerima resep obat baru dari dokter.",
+            "is_read": true,
+            "created_at": "2026-07-06T10:05:42+00:00",
+            "id": 6
+        }
+    ],
+    "admins": [
+        {
+            "id": 1,
+            "email": "admin@hospital.com",
+            "password": "admin"
+        }
+    ]
+}

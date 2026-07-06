@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Pasien - Hospital Care</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="sidebar-logo">HospitalCare</div>
+            <a href="#" class="nav-item active" onclick="showTab('dashboard', this)">Dashboard</a>
+            <a href="#" class="nav-item" onclick="showTab('buat-janji', this)">Buat Janji Temu</a>
+            <a href="#" class="nav-item" onclick="showTab('jadwal-dokter', this)">Jadwal Dokter</a>
+            <a href="#" class="nav-item" onclick="showTab('hasil-lab', this)">Hasil Laboratorium</a>
+            <a href="#" class="nav-item" onclick="showTab('riwayat-medis', this)">Riwayat Medis</a>
+            <a href="#" class="nav-item" onclick="showTab('resep', this)">Resep Obat</a>
+            <a href="#" class="nav-item" onclick="showTab('profil', this)">Profil Saya</a>
+            <div style="flex-grow:1"></div>
+            <a href="#" class="nav-item" id="logoutBtn" style="color: var(--danger);">Keluar</a>
+        </aside>
+        
+        <main class="main-content">
+            <div class="topbar">
+                <h2>Selamat Datang, <span id="patientName">Pasien</span></h2>
+                <div class="notif-container">
+                    <button class="notif-btn" id="notifBtn">🔔<span class="notif-badge" id="notifBadge"></span></button>
+                    <div class="notif-dropdown hidden" id="notifDropdown">
+                        <div style="padding: 10px; font-weight: bold; border-bottom: 1px solid #eee;">Notifikasi</div>
+                        <div id="notifList"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab: Dashboard -->
+            <div id="tab-dashboard" class="tab-content">
+                <div class="card">
+                    <h3 class="card-title">Jadwal Janji Temu Saya</h3>
+                    <div id="appointmentsList">
+                        <p style="color: var(--gray);">Memuat data...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Buat Janji -->
+            <div id="tab-buat-janji" class="tab-content hidden">
+                <div class="card">
+                    <h3 class="card-title">Buat Janji Temu</h3>
+                    <form id="appointmentForm">
+                        <div class="form-group">
+                            <label>Pilih Klinik</label>
+                            <select id="selectClinic" class="form-control" required onchange="filterDoctors()">
+                                <option value="">-- Pilih Klinik --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Pilih Dokter</label>
+                            <select id="selectDoctor" class="form-control" required>
+                                <option value="">-- Pilih Dokter --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Tanggal & Waktu</label>
+                            <input type="datetime-local" id="appointmentDate" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Konfirmasi Janji Temu</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tab: Jadwal Dokter -->
+            <div id="tab-jadwal-dokter" class="tab-content hidden">
+                <div class="card">
+                    <h3 class="card-title">Jadwal Dokter</h3>
+                    <div id="doctorsScheduleList">
+                        <p style="color: var(--gray);">Memuat jadwal...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Hasil Lab -->
+            <div id="tab-hasil-lab" class="tab-content hidden">
+                <div class="card">
+                    <h3 class="card-title">Hasil Laboratorium</h3>
+                    <div id="labResultsList">
+                        <p style="color: var(--gray);">Memuat hasil lab...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Riwayat Medis -->
+            <div id="tab-riwayat-medis" class="tab-content hidden">
+                <div class="card">
+                    <h3 class="card-title">Riwayat Medis (Diagnosa)</h3>
+                    <div id="riwayatMedisList">
+                        <p style="color: var(--gray);">Memuat data...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Resep -->
+            <div id="tab-resep" class="tab-content hidden">
+                <div class="card">
+                    <h3 class="card-title">Resep Obat Saya</h3>
+                    <div id="prescriptionsList">
+                        <p style="color: var(--gray);">Memuat data...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Profil -->
+            <div id="tab-profil" class="tab-content hidden">
+                <div class="card">
+                    <h3 class="card-title">Profil Saya</h3>
+                    <form id="profileForm">
+                        <div class="form-group">
+                            <label>Golongan Darah</label>
+                            <input type="text" id="blood_group" class="form-control" placeholder="A, B, AB, O">
+                        </div>
+                        <div class="form-group">
+                            <label>Tanggal Lahir</label>
+                            <input type="date" id="dob" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Jenis Kelamin</label>
+                            <select id="gender" class="form-control">
+                                <option value="">Pilih</option>
+                                <option value="Laki-laki">Laki-laki</option>
+                                <option value="Perempuan">Perempuan</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Alamat Lengkap</label>
+                            <textarea id="address" class="form-control" rows="3"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Simpan Profil</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="assets/js/api.js"></script>
+    <script>
+        const user = requireAuth();
+        document.getElementById('patientName').textContent = user.full_name || 'Pasien';
+        
+        // Populate profile form
+        document.getElementById('blood_group').value = user.blood_group || '';
+        document.getElementById('dob').value = user.dob || '';
+        document.getElementById('gender').value = user.gender || '';
+        document.getElementById('address').value = user.address || '';
+        
+        let allDoctors = [];
+        let allClinics = [];
+
+        function showTab(tabId, el) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById('tab-' + tabId).classList.remove('hidden');
+            el.classList.add('active');
+            
+            if (tabId === 'dashboard') loadAppointments();
+            if (tabId === 'buat-janji') loadDropdowns();
+            if (tabId === 'jadwal-dokter') loadDoctorsSchedule();
+            if (tabId === 'hasil-lab') loadLabResults();
+            if (tabId === 'resep') loadPrescriptions();
+            if (tabId === 'riwayat-medis') loadRiwayatMedis();
+        }
+
+        async function loadAppointments() {
+            const res = await api.get('/appointments?patient_id=' + user.id);
+            const container = document.getElementById('appointmentsList');
+            if (res.status === 'success' && res.data.length > 0) {
+                let html = '<table class="table"><thead><tr><th>Tanggal</th><th>Dokter</th><th>Klinik</th><th>No. Antrean</th><th>Status</th><th>Aksi</th></tr></thead><tbody>';
+                res.data.forEach(app => {
+                    const canCancel = app.status === 'Terjadwal';
+                    const statusColor = app.status === 'Selesai' ? 'color:green' : app.status === 'Dibatalkan' ? 'color:red' : 'color:var(--primary)';
+                    html += `<tr>
+                        <td>${new Date(app.appointment_date).toLocaleString('id-ID')}</td>
+                        <td>${app.doctor_name || 'Dokter ID ' + app.doctor_id}</td>
+                        <td>${app.clinic_name || 'Klinik ID ' + app.clinic_id}</td>
+                        <td><b>No. ${app.queue_number || '-'}</b></td>
+                        <td style="${statusColor}"><b>${app.status}</b></td>
+                        <td>${canCancel ? `<button onclick="cancelAppointment(${app.id})" style="background:var(--danger);color:white;border:none;padding:0.4rem 0.8rem;border-radius:0.4rem;cursor:pointer;font-size:0.8rem;">Batalkan</button>` : '-'}</td>
+                    </tr>`;
+                });
+                html += '</tbody></table>';
+                container.innerHTML = html;
+            } else {
+                container.innerHTML = '<p style="color: var(--gray);">Belum ada janji temu yang dijadwalkan.</p>';
+            }
+        }
+
+        async function cancelAppointment(id) {
+            if (!confirm('Yakin ingin membatalkan janji temu ini?')) return;
+            const res = await api.post('/appointments/status?id=' + id, { status: 'Dibatalkan' });
+            if (res.status === 'success') { alert('Janji temu berhasil dibatalkan.'); loadAppointments(); }
+            else alert('Gagal membatalkan: ' + res.message);
+        }
+
+        async function loadDropdowns() {
+            if (allClinics.length === 0) {
+                const resC = await api.get('/clinics');
+                if (resC.status === 'success') {
+                    allClinics = resC.data;
+                }
+            }
+            
+            const select = document.getElementById('selectClinic');
+            if (select.options.length <= 1) {
+                select.innerHTML = '<option value="">-- Pilih Klinik --</option>';
+                allClinics.forEach(c => {
+                    select.innerHTML += `<option value="${c.id}">${c.name}</option>`;
+                });
+            }
+
+            if (allDoctors.length === 0) {
+                const resD = await api.get('/doctors');
+                if (resD.status === 'success') allDoctors = resD.data;
+            }
+        }
+
+        function filterDoctors() {
+            const clinicId = document.getElementById('selectClinic').value;
+            const select = document.getElementById('selectDoctor');
+            select.innerHTML = '<option value="">-- Pilih Dokter --</option>';
+            if (clinicId) {
+                allDoctors.filter(d => d.clinicId == clinicId).forEach(d => {
+                    select.innerHTML += `<option value="${d.id}">${d.name} (${d.specialization})</option>`;
+                });
+            }
+        }
+
+        document.getElementById('appointmentForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const clinic_id = document.getElementById('selectClinic').value;
+            const doctor_id = document.getElementById('selectDoctor').value;
+            const appointment_date = document.getElementById('appointmentDate').value;
+            
+            const res = await api.post('/appointments', {
+                patient_id: user.id,
+                clinic_id,
+                doctor_id,
+                appointment_date,
+                status: 'Terjadwal'
+            });
+            
+            if (res.status === 'success') {
+                alert('Janji temu berhasil dibuat!');
+                document.getElementById('appointmentForm').reset();
+                showTab('dashboard', document.querySelectorAll('.nav-item')[0]);
+            } else {
+                alert('Gagal: ' + res.message);
+            }
+        });
+
+        async function loadDoctorsSchedule() {
+            if (allDoctors.length === 0) {
+                const resD = await api.get('/doctors');
+                if (resD.status === 'success') allDoctors = resD.data;
+            }
+            if (allClinics.length === 0) {
+                const resC = await api.get('/clinics');
+                if (resC.status === 'success') allClinics = resC.data;
+            }
+            const container = document.getElementById('doctorsScheduleList');
+            let html = '<table class="table"><thead><tr><th>Nama Dokter</th><th>Spesialisasi</th><th>Klinik</th><th>Jam Operasional</th></tr></thead><tbody>';
+            allDoctors.forEach(d => {
+                const clinic = allClinics.find(c => c.id == d.clinicId) || {};
+                html += `<tr><td><b>${d.name}</b></td><td>${d.specialization}</td><td>${clinic.name || 'Klinik ID ' + d.clinicId}</td><td>${clinic.operating_hours || '-'}</td></tr>`;
+            });
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        async function loadLabResults() {
+            const res = await api.get('/lab_results?patient_id=' + user.id);
+            const container = document.getElementById('labResultsList');
+            if (res.status === 'success' && res.data.length > 0) {
+                let html = '';
+                res.data.forEach(lab => {
+                    html += `<div style="border:1px solid #E5E7EB; padding: 1rem; margin-bottom:1rem; border-radius: 0.5rem; position: relative;">
+                        <button class="btn btn-primary" style="position: absolute; right: 1rem; top: 1rem; padding: 0.5rem 1rem;" onclick="window.print()">Cetak</button>
+                        <p><strong>Tanggal Test:</strong> ${new Date(lab.test_date).toLocaleDateString('id-ID')}</p>
+                        <p><strong>Hasil:</strong> ${lab.results}</p>
+                        <p><strong>Catatan:</strong> ${lab.notes}</p>
+                    </div>`;
+                });
+                container.innerHTML = html;
+            } else {
+                container.innerHTML = '<p style="color: var(--gray);">Belum ada hasil laboratorium.</p>';
+            }
+        }
+        
+        async function loadPrescriptions() {
+            const res = await api.get('/prescriptions?patient_id=' + user.id);
+            const container = document.getElementById('prescriptionsList');
+            if (res.status === 'success' && res.data.length > 0) {
+                let html = '';
+                res.data.forEach(p => {
+                    html += `<div style="border:1px solid #E5E7EB; padding: 1rem; margin-bottom:1rem; border-radius: 0.5rem; position: relative;">
+                        <button class="btn btn-primary" style="position: absolute; right: 1rem; top: 1rem; padding: 0.5rem 1rem;" onclick="window.print()">Cetak</button>
+                        <p><strong>Nama Obat:</strong> ${p.medicine_name}</p>
+                        <p><strong>Dosis:</strong> ${p.dosage}</p>
+                        <p><strong>Aturan Pakai:</strong> ${p.rules}</p>
+                    </div>`;
+                });
+                container.innerHTML = html;
+            } else {
+                container.innerHTML = '<p style="color: var(--gray);">Belum ada resep obat.</p>';
+            }
+        }
+
+        async function loadRiwayatMedis() {
+            const res = await api.get('/diagnoses?patient_id=' + user.id);
+            const container = document.getElementById('riwayatMedisList');
+            if (res.status === 'success' && res.data.length > 0) {
+                let html = '';
+                res.data.forEach(d => {
+                    html += `<div style="border-left: 4px solid var(--primary); padding: 1rem 1rem 1rem 1.5rem; margin-bottom:1rem; border-radius: 0.5rem; background: #f8f9ff;">
+                        <p style="margin:0 0 0.5rem 0"><strong>📅 ${new Date(d.date).toLocaleDateString('id-ID')}</strong></p>
+                        <p><strong>Keluhan:</strong> ${d.keluhan}</p>
+                        <p><strong>Diagnosa:</strong> ${d.diagnosa}</p>
+                        <p><strong>Tindakan:</strong> ${d.tindakan || '-'}</p>
+                    </div>`;
+                });
+                container.innerHTML = html;
+            } else {
+                container.innerHTML = '<p style="color: var(--gray);">Belum ada riwayat medis.</p>';
+            }
+        }
+
+        document.getElementById('profileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const res = await api.post('/update_profile', {
+                id: user.id,
+                blood_group: document.getElementById('blood_group').value,
+                dob: document.getElementById('dob').value,
+                gender: document.getElementById('gender').value,
+                address: document.getElementById('address').value
+            });
+            if (res.status === 'success') {
+                localStorage.setItem('user', JSON.stringify(res.user));
+                alert('Profil berhasil diperbarui!');
+            }
+        });
+        
+        loadAppointments();
+    </script>
+    <script src="assets/js/app.js"></script>
+</body>
+</html>
